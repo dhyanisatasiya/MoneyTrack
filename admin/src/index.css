@@ -1,0 +1,79 @@
+
+@import "tailwindcss";
+
+
+.custom-sidebar-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background: #243b57;
+  border-radius: 10px;
+}
+
+.custom-sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
+/* DASHBOARD BAR ANIMATION */
+
+@keyframes barGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* SMOOTH SCROLL */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* DASHBOARD SELECTION */
+
+::selection {
+  background: #2563eb;
+  color: white;
+}
+
+/* DASHBOARD SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #061326;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #243b57;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+
+/* TABLE SMOOTHNESS */
+
+table {
+  border-collapse: collapse;
+}
+
+/* REMOVE DEFAULT OUTLINE */
+
+button,
+select {
+  outline: none;
+}
