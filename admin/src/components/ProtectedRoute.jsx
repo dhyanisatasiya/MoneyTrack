@@ -1,17 +1,17 @@
 
 import React, { useEffect, useState } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { getCurrentUser } from "../services/api";
 
-// Replace with your actual deployed Client URL
-const CLIENT_URL = "https://YOUR-CLIENT-URL.vercel.app";
+// Actual deployed Client URL
+const CLIENT_URL = "https://moneytrack-client.vercel.app";
 
 const ProtectedRoute = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const verifyAdmin = async () => {
+    const checkAuth = async () => {
       try {
         const response = await getCurrentUser();
 
@@ -30,37 +30,33 @@ const ProtectedRoute = ({ children }) => {
           setUser(null);
         }
       } catch (error) {
-        console.error("Admin Verification Error:", error);
+        console.error("Admin Authentication Error:", error);
         setUser(null);
       } finally {
         setLoading(false);
       }
     };
 
-    verifyAdmin();
+    checkAuth();
   }, []);
 
-  useEffect(() => {
-    if (!loading && !user) {
-      window.location.replace(`${CLIENT_URL}/login`);
-    }
-  }, [loading, user]);
-
-  if (loading || !user) {
+  if (loading) {
     return (
-      <div className="min-h-screen bg-[#071426] flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-[#071426]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-
-          <p className="text-white">
-            Verifying Admin Access...
-          </p>
+          <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-gray-400 mt-4">Checking Authentication...</p>
         </div>
       </div>
     );
   }
 
-  return children || <Outlet />;
+  if (!user) {
+    window.location.replace(`${CLIENT_URL}/login`);
+    return null;
+  }
+
+  return children;
 };
 
 export default ProtectedRoute;
