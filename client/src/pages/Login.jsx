@@ -15,7 +15,7 @@ import {
 
 import { loginUser } from "../services/api";
 
-// Actual deployed Admin URL
+// Deployed Admin URL
 const ADMIN_URL = "https://moneytrack-admin.vercel.app";
 
 const Login = () => {
@@ -70,8 +70,9 @@ const Login = () => {
 
         alert("Admin Login Successful!");
 
-        // Redirect to deployed Admin Dashboard
-        window.location.assign(`${ADMIN_URL}/dashboard`);
+        // Redirect to Admin Dashboard
+        window.location.href = `${ADMIN_URL}/dashboard`;
+
         return;
       }
 
@@ -88,6 +89,7 @@ const Login = () => {
         alert("Client Login Successful!");
 
         navigate("/", { replace: true });
+
         return;
       }
 
@@ -107,12 +109,14 @@ const Login = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#071426] px-4 py-10 relative overflow-hidden">
 
+      {/* Background Effects */}
       <div className="absolute top-0 left-0 w-72 h-72 bg-blue-600/20 blur-[120px] rounded-full"></div>
 
       <div className="absolute bottom-0 right-0 w-72 h-72 bg-cyan-500/10 blur-[120px] rounded-full"></div>
 
       <div className="w-full max-w-md relative z-10">
 
+        {/* Back To Home */}
         <Link
           to="/"
           className="inline-flex items-center gap-2 text-gray-400 hover:text-blue-400 transition mb-7"
@@ -123,7 +127,7 @@ const Login = () => {
 
         <div className="bg-[#10243d] border border-blue-900/50 rounded-2xl shadow-2xl p-7 sm:p-9">
 
-          {/* Logo and Heading */}
+          {/* Logo */}
           <div className="flex flex-col items-center mb-8">
 
             <div className="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30 mb-4">
@@ -218,7 +222,7 @@ const Login = () => {
 
             </div>
 
-            {/* Remember Me and Forgot Password */}
+            {/* Remember Me */}
             <div className="flex items-center justify-between gap-3">
 
               <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
