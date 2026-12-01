@@ -10,20 +10,26 @@ const API_URL =
 const apiRequest = async (endpoint, options = {}) => {
   const token = localStorage.getItem("token");
 
+  const isFormData = options.body instanceof FormData;
+
+  const headers = {
+    "X-App-Role": "admin",
+
+    ...(token && {
+      Authorization: `Bearer ${token}`,
+    }),
+
+    ...options.headers,
+  };
+
+  if (!isFormData) {
+    headers["Content-Type"] = "application/json";
+  }
+
   const response = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     credentials: "include",
-
-    headers: {
-      "Content-Type": "application/json",
-      "X-App-Role": "admin",
-
-      ...(token && {
-        Authorization: `Bearer ${token}`,
-      }),
-
-      ...options.headers,
-    },
+    headers,
   });
 
   const text = await response.text();
@@ -49,11 +55,9 @@ const apiRequest = async (endpoint, options = {}) => {
 // AUTH APIs
 // =====================================
 
-// Get Current Admin
 export const getCurrentUser = () =>
   apiRequest("/auth/me");
 
-// Admin Logout
 export const logoutUser = async () => {
   const response = await apiRequest("/auth/logout", {
     method: "POST",
@@ -63,9 +67,100 @@ export const logoutUser = async () => {
   localStorage.removeItem("user");
   localStorage.removeItem("role");
 
+  window.dispatchEvent(new Event("authChanged"));
+
   return response;
 };
 
 // =====================================
-// KEEP ALL YOUR OTHER EXISTING ADMIN API FUNCTIONS
+// ADMIN DASHBOARD APIs
 // =====================================
+
+export const getAdminDashboard = () =>
+  apiRequest("/dashboard/admin");
+
+// =====================================
+// MANAGE USERS APIs
+// =====================================
+
+export const getAllUsers = () =>
+  apiRequest("/users");
+
+export const createUser = (userData) =>
+  apiRequest("/users", {
+    method: "POST",
+    body: JSON.stringify(userData),
+  });
+
+export const updateUser = (id, userData) =>
+  apiRequest(`/users/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(userData),
+  });
+
+export const updateUserStatus = (id, status) =>
+  apiRequest(`/users/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+export const deleteUser = (id) =>
+  apiRequest(`/users/${id}`, {
+    method: "DELETE",
+  });
+
+// =====================================
+// ADMIN TRANSACTIONS APIs
+// =====================================
+
+export const getAllTransactions = () =>
+  apiRequest("/transactions/admin/all");
+
+// =====================================
+// CATEGORY APIs
+// =====================================
+
+export const getAllCategories = () =>
+  apiRequest("/categories/admin/all");
+
+export const getActiveCategories = () =>
+  apiRequest("/categories/active");
+
+export const createCategory = (categoryData) =>
+  apiRequest("/categories", {
+    method: "POST",
+    body: JSON.stringify(categoryData),
+  });
+
+export const addCategory = (categoryData) =>
+  createCategory(categoryData);
+
+export const updateCategory = (id, categoryData) =>
+  apiRequest(`/categories/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(categoryData),
+  });
+
+export const deleteCategory = (id) =>
+  apiRequest(`/categories/${id}`, {
+    method: "DELETE",
+  });
+
+// =====================================
+// SETTINGS APIs
+// =====================================
+
+export const getSettings = () =>
+  apiRequest("/settings");
+
+export const updateSettings = (settingsData) =>
+  apiRequest("/settings", {
+    method: "PUT",
+    body: JSON.stringify(settingsData),
+  });
+
+// =====================================
+// DEFAULT EXPORT
+// =====================================
+
+export default apiRequest;
