@@ -14,7 +14,9 @@ const generateToken = (user) => {
       role: user.role,
     },
     process.env.JWT_SECRET,
-    { expiresIn: "7d" }
+    {
+      expiresIn: "7d",
+    }
   );
 };
 
@@ -31,7 +33,10 @@ const setTokenCookie = (res, token, role) => {
   res.cookie(cookieName, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite:
+      process.env.NODE_ENV === "production"
+        ? "none"
+        : "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000,
     path: "/",
   });
@@ -130,7 +135,10 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isMatch) {
       return res.status(401).json({
@@ -146,8 +154,13 @@ export const loginUser = async (req, res) => {
       });
     }
 
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is not configured.");
+    }
+
     const token = generateToken(user);
 
+    // Set role-based authentication cookie
     setTokenCookie(res, token, user.role);
 
     return res.status(200).json({
@@ -156,6 +169,7 @@ export const loginUser = async (req, res) => {
       token,
       user: getSafeUser(user),
     });
+
   } catch (error) {
     console.error("LOGIN ERROR:", error);
 
@@ -172,10 +186,18 @@ export const loginUser = async (req, res) => {
 
 export const getCurrentUser = async (req, res) => {
   try {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required.",
+      });
+    }
+
     return res.status(200).json({
       success: true,
       user: getSafeUser(req.user),
     });
+
   } catch (error) {
     console.error("GET CURRENT USER ERROR:", error);
 
@@ -195,18 +217,28 @@ export const logoutUser = async (req, res) => {
     const cookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      sameSite:
+        process.env.NODE_ENV === "production"
+          ? "none"
+          : "lax",
       path: "/",
     };
 
-    // Clear both cookies, regardless of req.user
-    res.clearCookie("mt_admin_token", cookieOptions);
-    res.clearCookie("mt_client_token", cookieOptions);
+    res.clearCookie(
+      "mt_admin_token",
+      cookieOptions
+    );
+
+    res.clearCookie(
+      "mt_client_token",
+      cookieOptions
+    );
 
     return res.status(200).json({
       success: true,
       message: "Logout successful.",
     });
+
   } catch (error) {
     console.error("LOGOUT ERROR:", error);
 
