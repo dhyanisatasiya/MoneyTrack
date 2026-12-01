@@ -15,6 +15,13 @@ import {
   X,
 } from "lucide-react";
 
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  "http://localhost:5000/api";
+
+const CLIENT_LOGIN_URL =
+  "https://moneytrack-client.vercel.app/login";
+
 const Sidebar = ({ isOpen, onClose }) => {
   const [admin, setAdmin] = useState({
     name: "Admin User",
@@ -46,36 +53,16 @@ const Sidebar = ({ isOpen, onClose }) => {
     {
       title: "MAIN MENU",
       items: [
-        {
-          name: "Dashboard",
-          path: "/",
-          icon: LayoutDashboard,
-        },
-        {
-          name: "Manage Users",
-          path: "/users",
-          icon: Users,
-        },
-        {
-          name: "Transactions",
-          path: "/transactions",
-          icon: ArrowLeftRight,
-        },
-        {
-          name: "Categories",
-          path: "/categories",
-          icon: Tags,
-        },
+        { name: "Dashboard", path: "/", icon: LayoutDashboard },
+        { name: "Manage Users", path: "/users", icon: Users },
+        { name: "Transactions", path: "/transactions", icon: ArrowLeftRight },
+        { name: "Categories", path: "/categories", icon: Tags },
       ],
     },
     {
       title: "PREFERENCES",
       items: [
-        {
-          name: "Settings",
-          path: "/settings",
-          icon: Settings,
-        },
+        { name: "Settings", path: "/settings", icon: Settings },
       ],
     },
   ];
@@ -83,34 +70,33 @@ const Sidebar = ({ isOpen, onClose }) => {
   // LOGOUT FUNCTION
   const handleLogout = async () => {
     try {
-      // Call backend logout API
-      const response = await fetch(
-        "http://localhost:5000/api/auth/logout",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-            "x-app-role": "admin",
-          },
-        }
-      );
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(`${API_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          "X-App-Role": "admin",
+          ...(token && {
+            Authorization: `Bearer ${token}`,
+          }),
+        },
+      });
 
       if (!response.ok) {
-        console.error("Backend Logout Failed");
+        console.error("Backend Logout Failed:", response.status);
       }
     } catch (error) {
       console.error("Logout Error:", error);
     } finally {
-      // Clear local admin login data
       localStorage.removeItem("token");
       localStorage.removeItem("user");
+      localStorage.removeItem("role");
 
-      // Notify other tabs
-      window.dispatchEvent(new Event("storage"));
+      sessionStorage.clear();
 
-      // Redirect to Client Login page
-      window.location.replace("http://localhost:5173/login");
+      window.location.replace(CLIENT_LOGIN_URL);
     }
   };
 
@@ -255,7 +241,6 @@ const Sidebar = ({ isOpen, onClose }) => {
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition duration-300"
           >
             <LogOut size={19} />
-
             <span className="text-sm font-medium">Logout</span>
           </button>
 
