@@ -71,9 +71,7 @@ const Login = () => {
         // Do not save Admin data in Client localStorage
         alert("Admin Login Successful!");
 
-        window.location.assign(
-          "http://localhost:5174/dashboard"
-        );
+        window.location.assign("/admin/dashboard");
 
         return;
       }

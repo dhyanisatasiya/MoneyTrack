@@ -41,7 +41,7 @@ const ProtectedRoute = ({ children }) => {
 
   useEffect(() => {
     if (!loading && !user) {
-      window.location.replace("http://localhost:5173/login");
+      window.location.replace("/login");
     }
   }, [loading, user]);
 
