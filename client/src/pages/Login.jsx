@@ -28,6 +28,7 @@ const Login = () => {
   // =====================================
   // LOGIN SUBMIT
   // =====================================
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -41,12 +42,13 @@ const Login = () => {
     try {
       setLoading(true);
 
+      // Common Login API for Client and Admin
       const response = await loginUser({
         email: email.trim().toLowerCase(),
         password,
       });
 
-      // Check API response
+      // Check API Response
       if (!response?.success || !response?.user) {
         throw new Error(
           response?.message || "Login failed. Please try again."
@@ -57,7 +59,9 @@ const Login = () => {
       const token = response.token;
 
       if (!user.role || !token) {
-        throw new Error("Authentication details are missing.");
+        throw new Error(
+          "Authentication details are missing."
+        );
       }
 
       const userRole = String(user.role)
@@ -67,10 +71,16 @@ const Login = () => {
       // =====================================
       // ADMIN LOGIN
       // =====================================
+
       if (userRole === "admin") {
-        // Do not save Admin data in Client localStorage
+        // Save Admin Authentication
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+        localStorage.setItem("role", "admin");
+
         alert("Admin Login Successful!");
 
+        // Open Admin Dashboard
         window.location.assign("/admin/dashboard");
 
         return;
@@ -79,15 +89,19 @@ const Login = () => {
       // =====================================
       // CLIENT LOGIN
       // =====================================
+
       if (userRole === "user") {
-        // Save only Client authentication
+        // Save Client Authentication
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
+        localStorage.setItem("role", "user");
 
+        // Notify Navbar about Login
         window.dispatchEvent(new Event("authChanged"));
 
         alert("Client Login Successful!");
 
+        // Client goes to Landing Page
         navigate("/", {
           replace: true,
         });
@@ -98,6 +112,7 @@ const Login = () => {
       // =====================================
       // INVALID ROLE
       // =====================================
+
       throw new Error("Invalid account role.");
 
     } catch (err) {
@@ -115,6 +130,7 @@ const Login = () => {
   // =====================================
   // LOGIN UI
   // =====================================
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#071426] px-4 py-10 relative overflow-hidden">
 

@@ -33,6 +33,12 @@ const app = express();
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
+
+  // Production Vercel URLs
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/$/, ""))
+    .filter(Boolean),
 ];
 
 // ==========================================
@@ -43,12 +49,19 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests without an origin
-      // and requests from Client/Admin apps
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin) {
         return callback(null, true);
       }
 
-      return callback(new Error("Not allowed by CORS"));
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      console.log("Blocked CORS Origin:", origin);
+
+      return callback(
+        new Error("Not allowed by CORS")
+      );
     },
 
     credentials: true,
@@ -84,7 +97,6 @@ app.use(
 
 // ==========================================
 // COOKIE PARSER
-// Must run before API routes
 // ==========================================
 
 app.use(cookieParser());
@@ -189,9 +201,8 @@ const startServer = async () => {
     app.listen(PORT, () => {
       console.log("------------------------------------");
       console.log("MoneyTrack Server Started");
-      console.log(`Server: http://localhost:${PORT}`);
-      console.log("Client: http://localhost:5173");
-      console.log("Admin:  http://localhost:5174");
+      console.log(`Server Port: ${PORT}`);
+      console.log("Allowed Origins:", allowedOrigins);
       console.log("------------------------------------");
     });
   } catch (error) {

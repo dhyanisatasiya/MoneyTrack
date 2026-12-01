@@ -6,25 +6,24 @@ export const protect = async (req, res, next) => {
   try {
     let token;
 
-    const appRole = String(
-      req.headers["x-app-role"] || ""
-    ).toLowerCase();
-
-    // Select the correct cookie according to the app
-    if (appRole === "admin") {
-      token = req.cookies?.mt_admin_token;
-    } else if (appRole === "client") {
-      token = req.cookies?.mt_client_token;
-    } else {
-      token = req.cookies?.mt_token;
+    // First check Bearer Token
+    if (req.headers.authorization?.startsWith("Bearer ")) {
+      token = req.headers.authorization.split(" ")[1];
     }
 
-    // Bearer token fallback
-    if (
-      !token &&
-      req.headers.authorization?.startsWith("Bearer ")
-    ) {
-      token = req.headers.authorization.split(" ")[1];
+    // If Bearer Token is unavailable, check Cookie
+    if (!token) {
+      const appRole = String(
+        req.headers["x-app-role"] || ""
+      ).toLowerCase();
+
+      if (appRole === "admin") {
+        token = req.cookies?.mt_admin_token;
+      } else if (appRole === "client") {
+        token = req.cookies?.mt_client_token;
+      } else {
+        token = req.cookies?.mt_token;
+      }
     }
 
     if (!token) {
@@ -56,8 +55,8 @@ export const protect = async (req, res, next) => {
     }
 
     req.user = user;
-
     next();
+
   } catch (error) {
     console.error("AUTH ERROR:", error.message);
 
