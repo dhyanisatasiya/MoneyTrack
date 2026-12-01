@@ -3,6 +3,9 @@ import React, { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { getCurrentUser } from "../services/api";
 
+// Replace with your actual deployed Client URL
+const CLIENT_URL = "https://YOUR-CLIENT-URL.vercel.app";
+
 const ProtectedRoute = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -10,8 +13,6 @@ const ProtectedRoute = ({ children }) => {
   useEffect(() => {
     const verifyAdmin = async () => {
       try {
-        // Cookie-based verification.
-        // Do not require Admin localStorage token.
         const response = await getCurrentUser();
 
         const currentUser =
@@ -41,7 +42,7 @@ const ProtectedRoute = ({ children }) => {
 
   useEffect(() => {
     if (!loading && !user) {
-      window.location.replace("/login");
+      window.location.replace(`${CLIENT_URL}/login`);
     }
   }, [loading, user]);
 
