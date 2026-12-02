@@ -4,13 +4,28 @@ const API_URL = (
   "https://moneytrack-1jqk.onrender.com/api"
 ).replace(/\/$/, "");
 
+// =====================================
+// REMOVE OLD ADMIN DATA FROM CLIENT STORAGE
+// =====================================
+
+if (localStorage.getItem("role") === "admin") {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  localStorage.removeItem("role");
+}
 
 // =====================================
 // COMMON API REQUEST - CLIENT
 // =====================================
 
 const apiRequest = async (endpoint, options = {}) => {
-  const token = localStorage.getItem("token");
+  const savedRole = localStorage.getItem("role");
+
+  // Only use a Client token in the Client application.
+  const token =
+    savedRole === "user" || savedRole === "client"
+      ? localStorage.getItem("token")
+      : null;
 
   const isFormData = options.body instanceof FormData;
 
@@ -63,20 +78,14 @@ export const registerUser = (userData) =>
     body: JSON.stringify(userData),
   });
 
-export const loginUser = async (userData) => {
-  const data = await apiRequest("/auth/login", {
+// Login API does NOT save credentials.
+// Login.jsx saves credentials only for Client users.
+
+export const loginUser = (userData) =>
+  apiRequest("/auth/login", {
     method: "POST",
     body: JSON.stringify(userData),
   });
-
-  if (data.success && data.token && data.user) {
-    localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    localStorage.setItem("role", data.user.role);
-  }
-
-  return data;
-};
 
 export const getCurrentUser = () =>
   apiRequest("/auth/me");

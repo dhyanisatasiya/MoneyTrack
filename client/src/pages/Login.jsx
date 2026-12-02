@@ -63,15 +63,19 @@ const Login = () => {
       // =====================================
       // ADMIN LOGIN
       // =====================================
+
       if (userRole === "admin") {
-        localStorage.setItem("token", token);
-        localStorage.setItem("user", JSON.stringify(user));
-        localStorage.setItem("role", "admin");
+        // Remove any old Admin data from Client storage.
+        // Do not save Admin credentials in Client localStorage.
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        localStorage.removeItem("role");
 
         alert("Admin Login Successful!");
 
-        // Redirect to Admin Dashboard
-        window.location.href = `${ADMIN_URL}/dashboard`;
+        // Redirect to Admin Dashboard.
+        window.location.replace(`${ADMIN_URL}/dashboard`);
 
         return;
       }
@@ -79,7 +83,10 @@ const Login = () => {
       // =====================================
       // CLIENT LOGIN
       // =====================================
+
       if (userRole === "user" || userRole === "client") {
+        // Save only Client credentials in Client storage.
+
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("role", "user");
