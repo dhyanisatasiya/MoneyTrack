@@ -35,6 +35,10 @@ import {
   changeMyPassword,
 } from "../services/api";
 
+// =====================================
+// DEFAULT NOTIFICATIONS
+// =====================================
+
 const defaultNotifications = {
   budgetAlerts: true,
   transactionUpdates: true,
@@ -42,6 +46,27 @@ const defaultNotifications = {
   securityAlerts: true,
   savingsReminders: false,
 };
+
+// =====================================
+// FORM FIELD COMPONENT
+// IMPORTANT: Keep outside Profile
+// =====================================
+
+const FormField = ({ icon: Icon, label, children }) => (
+  <div className="min-w-0">
+    <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
+      <span className="bg-blue-500/10 p-1.5 rounded-lg">
+        <Icon size={16} className="text-blue-400" />
+      </span>
+      {label}
+    </label>
+    {children}
+  </div>
+);
+
+// =====================================
+// PROFILE COMPONENT
+// =====================================
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("personal");
@@ -83,7 +108,10 @@ const Profile = () => {
     defaultNotifications
   );
 
-  // LOAD LOGGED-IN ACCOUNT PROFILE
+  // =====================================
+  // LOAD PROFILE
+  // =====================================
+
   useEffect(() => {
     loadProfile();
   }, []);
@@ -106,7 +134,9 @@ const Profile = () => {
         email: user.email || "",
         phone: user.phone || "",
         location: user.location || "",
-        dateOfBirth: user.dateOfBirth || "",
+        dateOfBirth: user.dateOfBirth
+          ? String(user.dateOfBirth).slice(0, 10)
+          : "",
         gender: user.gender || "",
         occupation: user.occupation || "",
         bio: user.bio || "",
@@ -130,23 +160,37 @@ const Profile = () => {
     }
   };
 
+  // =====================================
   // SUCCESS MESSAGE AUTO HIDE
+  // =====================================
+
   useEffect(() => {
     if (!success) return;
 
-    const timer = setTimeout(() => setSuccess(""), 3500);
+    const timer = setTimeout(() => {
+      setSuccess("");
+    }, 3500);
 
     return () => clearTimeout(timer);
   }, [success]);
 
+  // =====================================
   // ERROR MESSAGE AUTO HIDE
+  // =====================================
+
   useEffect(() => {
     if (!error) return;
 
-    const timer = setTimeout(() => setError(""), 4500);
+    const timer = setTimeout(() => {
+      setError("");
+    }, 4500);
 
     return () => clearTimeout(timer);
   }, [error]);
+
+  // =====================================
+  // PROFILE INPUT CHANGE
+  // =====================================
 
   const handleProfileChange = (e) => {
     const { name, value } = e.target;
@@ -157,6 +201,10 @@ const Profile = () => {
     }));
   };
 
+  // =====================================
+  // PASSWORD INPUT CHANGE
+  // =====================================
+
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
 
@@ -166,6 +214,10 @@ const Profile = () => {
     }));
   };
 
+  // =====================================
+  // NOTIFICATION CHANGE
+  // =====================================
+
   const handleNotificationChange = (name) => {
     setNotifications((prev) => ({
       ...prev,
@@ -173,13 +225,20 @@ const Profile = () => {
     }));
   };
 
+  // =====================================
+  // TAB CHANGE
+  // =====================================
+
   const changeTab = (id) => {
     setActiveTab(id);
     setError("");
     setSuccess("");
   };
 
-  // PROFILE IMAGE
+  // =====================================
+  // PROFILE IMAGE CHANGE
+  // =====================================
+
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
 
@@ -213,7 +272,10 @@ const Profile = () => {
     reader.readAsDataURL(file);
   };
 
+  // =====================================
   // SAVE PERSONAL PROFILE
+  // =====================================
+
   const handleSaveProfile = async () => {
     try {
       setSaving(true);
@@ -242,23 +304,26 @@ const Profile = () => {
         profileImage: profile.profileImage,
       });
 
-      const updatedUser = response.user;
+      const updatedUser =
+        response.user || response.data?.user;
 
       if (updatedUser) {
         const updatedProfile = {
           ...profile,
-          name: updatedUser.name || "",
-          email: updatedUser.email || "",
-          phone: updatedUser.phone || "",
-          location: updatedUser.location || "",
-          dateOfBirth: updatedUser.dateOfBirth || "",
-          gender: updatedUser.gender || "",
-          occupation: updatedUser.occupation || "",
-          bio: updatedUser.bio || "",
-          profileImage: updatedUser.profileImage || "",
-          role: updatedUser.role || profile.role,
-          status: updatedUser.status || profile.status,
-          createdAt: updatedUser.createdAt || profile.createdAt,
+          name: updatedUser.name ?? profile.name,
+          email: updatedUser.email ?? profile.email,
+          phone: updatedUser.phone ?? profile.phone,
+          location: updatedUser.location ?? profile.location,
+          dateOfBirth: updatedUser.dateOfBirth
+            ? String(updatedUser.dateOfBirth).slice(0, 10)
+            : profile.dateOfBirth,
+          gender: updatedUser.gender ?? profile.gender,
+          occupation: updatedUser.occupation ?? profile.occupation,
+          bio: updatedUser.bio ?? profile.bio,
+          profileImage: updatedUser.profileImage ?? profile.profileImage,
+          role: updatedUser.role ?? profile.role,
+          status: updatedUser.status ?? profile.status,
+          createdAt: updatedUser.createdAt ?? profile.createdAt,
         };
 
         setProfile(updatedProfile);
@@ -267,7 +332,9 @@ const Profile = () => {
         await loadProfile();
       }
 
-      setSuccess(response.message || "Profile updated successfully!");
+      setSuccess(
+        response.message || "Profile updated successfully!"
+      );
     } catch (err) {
       setError(err.message || "Unable to update profile.");
     } finally {
@@ -275,7 +342,10 @@ const Profile = () => {
     }
   };
 
-  // RESET PROFILE TO LAST LOADED / SAVED DATA
+  // =====================================
+  // RESET PROFILE
+  // =====================================
+
   const handleReset = () => {
     if (!originalProfile) return;
 
@@ -284,7 +354,10 @@ const Profile = () => {
     setSuccess("Profile changes have been reset.");
   };
 
+  // =====================================
   // CHANGE PASSWORD
+  // =====================================
+
   const handleSavePassword = async () => {
     setError("");
     setSuccess("");
@@ -299,12 +372,18 @@ const Profile = () => {
     }
 
     if (passwords.newPassword.length < 6) {
-      setError("New password must contain at least 6 characters.");
+      setError(
+        "New password must contain at least 6 characters."
+      );
       return;
     }
 
-    if (passwords.newPassword !== passwords.confirmPassword) {
-      setError("New password and confirm password do not match.");
+    if (
+      passwords.newPassword !== passwords.confirmPassword
+    ) {
+      setError(
+        "New password and confirm password do not match."
+      );
       return;
     }
 
@@ -322,7 +401,13 @@ const Profile = () => {
         confirmPassword: "",
       });
 
-      setSuccess(response.message || "Password updated successfully!");
+      setShowPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+
+      setSuccess(
+        response.message || "Password updated successfully!"
+      );
     } catch (err) {
       setError(err.message || "Unable to update password.");
     } finally {
@@ -330,7 +415,10 @@ const Profile = () => {
     }
   };
 
-  // SAVE NOTIFICATION PREFERENCES
+  // =====================================
+  // SAVE NOTIFICATIONS
+  // =====================================
+
   const handleSaveNotifications = async () => {
     try {
       setSaving(true);
@@ -341,10 +429,14 @@ const Profile = () => {
         notifications,
       });
 
-      if (response.user?.notifications) {
+      const savedNotifications =
+        response.user?.notifications ||
+        response.data?.user?.notifications;
+
+      if (savedNotifications) {
         setNotifications({
           ...defaultNotifications,
-          ...response.user.notifications,
+          ...savedNotifications,
         });
       }
 
@@ -352,17 +444,39 @@ const Profile = () => {
         response.message || "Notification preferences saved!"
       );
     } catch (err) {
-      setError(err.message || "Unable to save notifications.");
+      setError(
+        err.message || "Unable to save notifications."
+      );
     } finally {
       setSaving(false);
     }
   };
 
+  // =====================================
+  // TABS
+  // =====================================
+
   const tabs = [
-    { id: "personal", label: "Personal Info", icon: UserRound },
-    { id: "security", label: "Security", icon: ShieldCheck },
-    { id: "notifications", label: "Notifications", icon: Bell },
+    {
+      id: "personal",
+      label: "Personal Info",
+      icon: UserRound,
+    },
+    {
+      id: "security",
+      label: "Security",
+      icon: ShieldCheck,
+    },
+    {
+      id: "notifications",
+      label: "Notifications",
+      icon: Bell,
+    },
   ];
+
+  // =====================================
+  // PROFILE INITIALS
+  // =====================================
 
   const initials = profile.name
     .split(" ")
@@ -372,6 +486,10 @@ const Profile = () => {
     .slice(0, 2)
     .toUpperCase();
 
+  // =====================================
+  // MEMBER SINCE
+  // =====================================
+
   const memberSince = profile.createdAt
     ? new Date(profile.createdAt).toLocaleDateString("en-IN", {
         month: "short",
@@ -380,22 +498,20 @@ const Profile = () => {
     : "Recently";
 
   const roleLabel =
-    profile.role === "admin" ? "Administrator" : "Personal User";
+    profile.role === "admin"
+      ? "Administrator"
+      : "Personal User";
+
+  // =====================================
+  // INPUT STYLE
+  // =====================================
 
   const fieldClass =
     "w-full bg-[#172d49] border border-[#29415f] rounded-xl px-4 py-3 text-white text-sm outline-none transition duration-300 hover:border-blue-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 placeholder:text-gray-500";
 
-  const FormField = ({ icon: Icon, label, children }) => (
-    <div className="min-w-0">
-      <label className="flex items-center gap-2 text-sm font-medium text-gray-300 mb-2">
-        <span className="bg-blue-500/10 p-1.5 rounded-lg">
-          <Icon size={16} className="text-blue-400" />
-        </span>
-        {label}
-      </label>
-      {children}
-    </div>
-  );
+  // =====================================
+  // NOTIFICATION ITEMS
+  // =====================================
 
   const notificationItems = [
     {
@@ -435,16 +551,26 @@ const Profile = () => {
     },
   ];
 
+  // =====================================
+  // LOADING
+  // =====================================
+
   if (loading) {
     return (
       <div className="min-h-screen bg-[#061326] text-white flex items-center justify-center">
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-gray-400">Loading your profile...</p>
+          <p className="text-gray-400">
+            Loading your profile...
+          </p>
         </div>
       </div>
     );
   }
+
+  // =====================================
+  // MAIN UI
+  // =====================================
 
   return (
     <div className="min-h-screen bg-[#061326] text-white overflow-hidden">
@@ -514,7 +640,9 @@ const Profile = () => {
       `}</style>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
         {/* HEADER */}
+
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8 profile-fade">
           <div>
             <Link
@@ -538,6 +666,7 @@ const Profile = () => {
             <div className="bg-blue-500/15 p-2 rounded-lg">
               <ShieldCheck className="text-blue-400" size={21} />
             </div>
+
             <div>
               <p className="text-sm font-semibold">Your Account</p>
               <p className="text-xs text-green-400 capitalize">
@@ -548,6 +677,7 @@ const Profile = () => {
         </div>
 
         {/* MESSAGES */}
+
         {success && (
           <div className="mb-6 bg-green-500/10 border border-green-500/30 text-green-400 p-4 rounded-xl flex items-center gap-3">
             <CheckCircle2 size={20} />
@@ -562,8 +692,13 @@ const Profile = () => {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
           {/* LEFT SIDE */}
+
           <div className="lg:col-span-4 space-y-6">
+
+            {/* PROFILE CARD */}
+
             <div className="bg-[#0c203b] border border-[#1c3554] rounded-2xl p-6 text-center profile-card profile-scale">
               <div className="relative w-32 h-32 mx-auto mb-5">
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 p-1">
@@ -633,6 +768,7 @@ const Profile = () => {
             </div>
 
             {/* ACCOUNT MENU */}
+
             <div className="bg-[#0c203b] border border-[#1c3554] rounded-2xl p-5 profile-card">
               <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
                 <Settings size={19} className="text-blue-400" />
@@ -646,6 +782,7 @@ const Profile = () => {
                   return (
                     <button
                       key={tab.id}
+                      type="button"
                       onClick={() => changeTab(tab.id)}
                       className={`profile-tab w-full flex items-center justify-between p-3.5 rounded-xl text-left ${
                         activeTab === tab.id
@@ -667,6 +804,7 @@ const Profile = () => {
             </div>
 
             {/* SECURITY INFO */}
+
             <div className="bg-gradient-to-br from-blue-600/20 to-cyan-500/5 border border-blue-500/20 rounded-2xl p-5 profile-card">
               <div className="flex items-center gap-3 mb-3">
                 <div className="bg-blue-500/20 p-2.5 rounded-xl">
@@ -683,9 +821,12 @@ const Profile = () => {
           </div>
 
           {/* RIGHT SIDE */}
+
           <div className="lg:col-span-8">
             <div className="bg-[#0c203b] border border-[#1c3554] rounded-2xl p-5 sm:p-7 profile-fade">
+
               {/* PERSONAL TAB */}
+
               {activeTab === "personal" && (
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-7">
@@ -697,12 +838,14 @@ const Profile = () => {
                         Update your personal details here.
                       </p>
                     </div>
+
                     <div className="bg-blue-500/15 p-3 rounded-xl">
                       <UserRound className="text-blue-400" size={24} />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+
                     <FormField icon={User} label="Full Name">
                       <input
                         type="text"
@@ -808,6 +951,7 @@ const Profile = () => {
 
                   <div className="flex flex-wrap gap-3 mt-8 pt-6 border-t border-[#1c3554]">
                     <button
+                      type="button"
                       onClick={handleSaveProfile}
                       disabled={saving}
                       className="profile-button flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50"
@@ -817,6 +961,7 @@ const Profile = () => {
                     </button>
 
                     <button
+                      type="button"
                       onClick={handleReset}
                       disabled={saving}
                       className="profile-button flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#172d49] hover:bg-[#203b5d] font-semibold text-gray-300 disabled:opacity-50"
@@ -829,6 +974,7 @@ const Profile = () => {
               )}
 
               {/* SECURITY TAB */}
+
               {activeTab === "security" && (
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-7">
@@ -840,6 +986,7 @@ const Profile = () => {
                         Change your password to keep your account secure.
                       </p>
                     </div>
+
                     <div className="bg-green-500/15 p-3 rounded-xl">
                       <ShieldCheck className="text-green-400" size={24} />
                     </div>
@@ -848,8 +995,11 @@ const Profile = () => {
                   <div className="bg-[#172d49] border border-[#29415f] rounded-xl p-5 mb-6">
                     <div className="flex items-center gap-3 mb-2">
                       <Lock className="text-green-400" size={21} />
-                      <h3 className="font-semibold">Password Protection</h3>
+                      <h3 className="font-semibold">
+                        Password Protection
+                      </h3>
                     </div>
+
                     <p className="text-sm text-gray-400">
                       Use a strong password containing letters, numbers
                       and special characters.
@@ -857,6 +1007,9 @@ const Profile = () => {
                   </div>
 
                   <div className="space-y-5">
+
+                    {/* CURRENT PASSWORD */}
+
                     <FormField icon={KeyRound} label="Current Password">
                       <div className="relative">
                         <input
@@ -865,11 +1018,13 @@ const Profile = () => {
                           value={passwords.currentPassword}
                           onChange={handlePasswordChange}
                           placeholder="Enter current password"
+                          autoComplete="current-password"
                           className={`${fieldClass} pr-12`}
                         />
+
                         <button
                           type="button"
-                          onClick={() => setShowPassword(!showPassword)}
+                          onClick={() => setShowPassword((prev) => !prev)}
                           className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                         >
                           {showPassword ? (
@@ -881,6 +1036,8 @@ const Profile = () => {
                       </div>
                     </FormField>
 
+                    {/* NEW PASSWORD */}
+
                     <FormField icon={KeyRound} label="New Password">
                       <div className="relative">
                         <input
@@ -889,12 +1046,14 @@ const Profile = () => {
                           value={passwords.newPassword}
                           onChange={handlePasswordChange}
                           placeholder="Enter new password"
+                          autoComplete="new-password"
                           className={`${fieldClass} pr-12`}
                         />
+
                         <button
                           type="button"
                           onClick={() =>
-                            setShowNewPassword(!showNewPassword)
+                            setShowNewPassword((prev) => !prev)
                           }
                           className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                         >
@@ -907,6 +1066,8 @@ const Profile = () => {
                       </div>
                     </FormField>
 
+                    {/* CONFIRM PASSWORD */}
+
                     <FormField
                       icon={KeyRound}
                       label="Confirm New Password"
@@ -918,12 +1079,14 @@ const Profile = () => {
                           value={passwords.confirmPassword}
                           onChange={handlePasswordChange}
                           placeholder="Confirm new password"
+                          autoComplete="new-password"
                           className={`${fieldClass} pr-12`}
                         />
+
                         <button
                           type="button"
                           onClick={() =>
-                            setShowConfirmPassword(!showConfirmPassword)
+                            setShowConfirmPassword((prev) => !prev)
                           }
                           className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
                         >
@@ -938,6 +1101,7 @@ const Profile = () => {
                   </div>
 
                   <button
+                    type="button"
                     onClick={handleSavePassword}
                     disabled={saving}
                     className="profile-button mt-7 flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50"
@@ -947,13 +1111,18 @@ const Profile = () => {
                   </button>
 
                   <div className="mt-8 border-t border-[#1c3554] pt-6">
-                    <h3 className="font-semibold mb-3">Account Security</h3>
+                    <h3 className="font-semibold mb-3">
+                      Account Security
+                    </h3>
 
                     <div className="flex items-center justify-between gap-3 bg-[#172d49] p-4 rounded-xl">
                       <div className="flex items-center gap-3">
                         <ShieldCheck className="text-green-400" size={21} />
+
                         <div>
-                          <p className="text-sm font-medium">Account Status</p>
+                          <p className="text-sm font-medium">
+                            Account Status
+                          </p>
                           <p className="text-xs text-gray-400 mt-1">
                             Your account is currently {profile.status}.
                           </p>
@@ -969,6 +1138,7 @@ const Profile = () => {
               )}
 
               {/* NOTIFICATIONS TAB */}
+
               {activeTab === "notifications" && (
                 <div>
                   <div className="flex items-center justify-between gap-3 mb-7">
@@ -980,6 +1150,7 @@ const Profile = () => {
                         Choose which notifications you want to receive.
                       </p>
                     </div>
+
                     <div className="bg-purple-500/15 p-3 rounded-xl">
                       <Bell className="text-purple-400" size={24} />
                     </div>
@@ -1003,6 +1174,7 @@ const Profile = () => {
                               <h3 className="font-semibold text-sm">
                                 {item.title}
                               </h3>
+
                               <p className="text-xs text-gray-400 mt-1">
                                 {item.description}
                               </p>
@@ -1036,6 +1208,7 @@ const Profile = () => {
                   </div>
 
                   <button
+                    type="button"
                     onClick={handleSaveNotifications}
                     disabled={saving}
                     className="profile-button mt-7 flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 font-semibold disabled:opacity-50"
@@ -1048,7 +1221,9 @@ const Profile = () => {
             </div>
 
             {/* BOTTOM INFORMATION */}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-6">
+
               <div className="bg-[#0c203b] border border-[#1c3554] rounded-2xl p-5 profile-card">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="bg-blue-500/15 p-3 rounded-xl">
@@ -1056,6 +1231,7 @@ const Profile = () => {
                   </div>
                   <h3 className="font-semibold">Personal Finance</h3>
                 </div>
+
                 <p className="text-sm text-gray-400 leading-6">
                   Manage your money, track transactions and achieve your
                   financial goals with MoneyTrack.
@@ -1069,11 +1245,13 @@ const Profile = () => {
                   </div>
                   <h3 className="font-semibold">Account Activity</h3>
                 </div>
+
                 <p className="text-sm text-gray-400 leading-6">
                   Your account details are saved securely with your
                   MoneyTrack account.
                 </p>
               </div>
+
             </div>
           </div>
         </div>
