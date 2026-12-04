@@ -70,6 +70,24 @@ const paymentLabels = {
 };
 
 // =====================================
+// SORT NEWEST TRANSACTIONS FIRST
+// =====================================
+
+const sortNewestFirst = (transactions) => {
+  return [...transactions].sort((a, b) => {
+    const dateA = new Date(
+      a.createdAt || a.date || 0
+    ).getTime();
+
+    const dateB = new Date(
+      b.createdAt || b.date || 0
+    ).getTime();
+
+    return dateB - dateA;
+  });
+};
+
+// =====================================
 // TRANSACTIONS COMPONENT
 // =====================================
 
@@ -83,7 +101,9 @@ const Transactions = () => {
   const [statusFilter, setStatusFilter] = useState("All");
   const [dateFilter, setDateFilter] = useState("All");
 
-  const [selectedTransaction, setSelectedTransaction] = useState(null);
+  const [selectedTransaction, setSelectedTransaction] =
+    useState(null);
+
   const [activeMenu, setActiveMenu] = useState(null);
   const [page, setPage] = useState(1);
 
@@ -93,12 +113,14 @@ const Transactions = () => {
   // FETCH ALL TRANSACTIONS
   // =====================================
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = async (initialLoad = false) => {
     try {
-      setLoading(true);
+      if (initialLoad) {
+        setLoading(true);
+      }
+
       setError("");
 
-      // Admin API
       // GET /api/transactions/admin/all
       const response = await getAllTransactions();
 
@@ -106,75 +128,110 @@ const Transactions = () => {
 
       const databaseTransactions = Array.isArray(response)
         ? response
-        : response.transactions ||
-          response.data?.transactions ||
-          response.data ||
+        : response?.transactions ||
+          response?.data?.transactions ||
+          response?.data ||
           [];
 
       if (!Array.isArray(databaseTransactions)) {
-        throw new Error("Invalid transactions response from server.");
+        throw new Error(
+          "Invalid transactions response from server."
+        );
       }
 
-      const formattedTransactions = databaseTransactions.map((item) => ({
-        id: item._id,
+      // Sort latest transactions first
+      const sortedTransactions = sortNewestFirst(
+        databaseTransactions
+      );
 
-        displayId: `MT-${String(item._id || "")
-          .slice(-6)
-          .toUpperCase()}`,
+      // Format transactions
+      const formattedTransactions = sortedTransactions.map(
+        (item) => ({
+          id: item._id,
 
-        user: item.userId?.name || item.user?.name || "Unknown User",
+          displayId: `MT-${String(item._id || "")
+            .slice(-6)
+            .toUpperCase()}`,
 
-        email: item.userId?.email || item.user?.email || "No Email",
+          user:
+            item.userId?.name ||
+            item.user?.name ||
+            "Unknown User",
 
-        category:
-          item.category?.name ||
-          item.categoryId?.name ||
-          "Uncategorized",
+          email:
+            item.userId?.email ||
+            item.user?.email ||
+            "No Email",
 
-        description:
-          item.description ||
-          item.title ||
-          "-",
+          category:
+            item.category?.name ||
+            item.categoryId?.name ||
+            "Uncategorized",
 
-        type:
-          String(item.type || "").toLowerCase() === "income"
-            ? "Income"
-            : "Expense",
+          description:
+            item.description ||
+            item.title ||
+            "-",
 
-        amount: Number(item.amount || 0),
+          type:
+            String(item.type || "").toLowerCase() === "income"
+              ? "Income"
+              : "Expense",
 
-        date: item.date || item.createdAt,
+          amount: Number(item.amount || 0),
 
-        payment:
-          paymentLabels[item.paymentMethod] ||
-          item.paymentMethod ||
-          "Other",
+          date: item.date || item.createdAt,
 
-        status: item.status
-          ? item.status.charAt(0).toUpperCase() +
-            item.status.slice(1).toLowerCase()
-          : "Completed",
-      }));
+          createdAt: item.createdAt,
 
+          payment:
+            paymentLabels[item.paymentMethod] ||
+            item.paymentMethod ||
+            "Other",
+
+          status: item.status
+            ? item.status.charAt(0).toUpperCase() +
+              item.status.slice(1).toLowerCase()
+            : "Completed",
+        })
+      );
+
+      // Update transactions
       setTransactions(formattedTransactions);
-      setPage(1);
+
+      // Keep page valid
+      setPage((currentPage) =>
+        Math.min(
+          currentPage,
+          Math.max(
+            1,
+            Math.ceil(formattedTransactions.length / pageSize)
+          )
+        )
+      );
     } catch (err) {
       console.error("Fetch Transactions Error:", err);
 
-      setError(err.message || "Unable to load transactions.");
-
-      setTransactions([]);
+      setError(
+        err.message || "Unable to load transactions."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   // =====================================
-  // USE EFFECT
+  // AUTO REFRESH EVERY 30 SECONDS
   // =====================================
 
   useEffect(() => {
-    fetchTransactions();
+    fetchTransactions(true);
+
+    const interval = setInterval(() => {
+      fetchTransactions(false);
+    }, 30000);
+
+    return () => clearInterval(interval);
   }, []);
 
   // =====================================
@@ -315,7 +372,9 @@ const Transactions = () => {
     const csv = [headers, ...rows]
       .map((row) =>
         row
-          .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+          .map((value) =>
+            `"${String(value).replace(/"/g, '""')}"`
+          )
           .join(",")
       )
       .join("\n");
@@ -398,12 +457,20 @@ const Transactions = () => {
         </div>
 
         <button
-          onClick={handleExport}
-          disabled={filteredTransactions.length === 0}
-          className="flex items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-[#0c203b] px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-500/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 md:self-center"
+          onClick={() => fetchTransactions(false)}
+          disabled={loading}
+          className="flex items-center justify-center gap-2 self-start rounded-xl border border-white/10 bg-[#0c203b] px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-500/40 hover:text-white disabled:opacity-40 md:self-center"
         >
           <Download size={17} />
           Export CSV
+        </button>
+
+        <button
+          onClick={() => fetchTransactions(false)}
+          disabled={loading}
+          className="hidden"
+        >
+          Refresh
         </button>
       </div>
 
@@ -414,7 +481,7 @@ const Transactions = () => {
           <span>{error}</span>
 
           <button
-            onClick={fetchTransactions}
+            onClick={() => fetchTransactions(true)}
             className="font-semibold underline"
           >
             Retry
@@ -655,6 +722,10 @@ const Transactions = () => {
 
             <p className="mt-1 text-sm text-slate-400">
               View, search and filter every transaction
+            </p>
+
+            <p className="mt-2 text-xs text-blue-400">
+              Showing newest transactions first
             </p>
           </div>
 
