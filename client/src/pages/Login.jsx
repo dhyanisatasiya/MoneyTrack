@@ -65,9 +65,8 @@ const Login = () => {
       // =====================================
 
       if (userRole === "admin") {
-        // Remove any old Admin data from Client storage.
-        // Do not save Admin credentials in Client localStorage.
 
+        // Remove old Client data from storage.
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         localStorage.removeItem("role");
@@ -85,8 +84,8 @@ const Login = () => {
       // =====================================
 
       if (userRole === "user" || userRole === "client") {
-        // Save only Client credentials in Client storage.
 
+        // Save Client credentials.
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(user));
         localStorage.setItem("role", "user");
@@ -108,6 +107,7 @@ const Login = () => {
       setError(
         err.message || "Something went wrong. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
@@ -230,7 +230,7 @@ const Login = () => {
             </div>
 
             {/* Remember Me */}
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
 
               <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer">
 
@@ -244,13 +244,6 @@ const Login = () => {
                 Remember Me
 
               </label>
-
-              <Link
-                to="/forgot-password"
-                className="text-sm text-blue-400 hover:text-blue-300 transition"
-              >
-                Forgot Password?
-              </Link>
 
             </div>
 
