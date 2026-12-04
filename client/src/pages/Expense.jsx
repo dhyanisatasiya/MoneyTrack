@@ -219,10 +219,14 @@ const Expense = () => {
         response;
 
       const expenseRecords = Array.isArray(transactions)
-        ? transactions.filter(item => item.type === "expense")
+        ? transactions.filter(
+            item => item.type?.toLowerCase() === "expense"
+          )
         : [];
 
       setExpenses(expenseRecords);
+
+      console.log("Expense Transactions:", expenseRecords);
 
     } catch (err) {
       console.error("Fetch Expenses Error:", err);
@@ -232,7 +236,6 @@ const Expense = () => {
 
   // =====================================
   // FETCH EXPENSE CATEGORIES
-  // CLIENT ACTIVE CATEGORY API
   // =====================================
 
   const fetchCategories = async () => {
@@ -247,7 +250,11 @@ const Expense = () => {
         [];
 
       const expenseCategories = Array.isArray(categoryRecords)
-        ? categoryRecords
+        ? categoryRecords.filter(
+            category =>
+              !category.type ||
+              category.type.toLowerCase() === "expense"
+          )
         : [];
 
       setCategories(expenseCategories);
@@ -535,61 +542,78 @@ const Expense = () => {
   };
 
   // =====================================
-  // CATEGORY DATA
+  // CATEGORY COLORS
   // =====================================
 
-  const categoryData = [
-    {
-      name: "Food & Grocery",
-      icon: ShoppingBag,
-      color: "text-blue-400",
-      bg: "bg-blue-500/15"
-    },
-    {
-      name: "Housing",
-      icon: Home,
-      color: "text-indigo-400",
-      bg: "bg-indigo-500/15"
-    },
-    {
-      name: "Transportation",
-      icon: Car,
-      color: "text-cyan-400",
-      bg: "bg-cyan-500/15"
-    },
-    {
-      name: "Entertainment",
-      icon: Film,
-      color: "text-purple-400",
-      bg: "bg-purple-500/15"
-    }
-  ];
+  const getCategoryStyle = (category) => {
+    const colors = {
+      "Food & Grocery": {
+        color: "text-blue-400",
+        bg: "bg-blue-500/15"
+      },
+      Housing: {
+        color: "text-indigo-400",
+        bg: "bg-indigo-500/15"
+      },
+      Transportation: {
+        color: "text-cyan-400",
+        bg: "bg-cyan-500/15"
+      },
+      Shopping: {
+        color: "text-pink-400",
+        bg: "bg-pink-500/15"
+      },
+      Healthcare: {
+        color: "text-red-400",
+        bg: "bg-red-500/15"
+      },
+      Education: {
+        color: "text-yellow-400",
+        bg: "bg-yellow-500/15"
+      },
+      Entertainment: {
+        color: "text-purple-400",
+        bg: "bg-purple-500/15"
+      },
+      "Bills & Utilities": {
+        color: "text-orange-400",
+        bg: "bg-orange-500/15"
+      },
+      Travel: {
+        color: "text-green-400",
+        bg: "bg-green-500/15"
+      }
+    };
+
+    return colors[category] || {
+      color: "text-gray-400",
+      bg: "bg-gray-500/15"
+    };
+  };
 
   // =====================================
-  // CATEGORY AMOUNT - UPDATED
+  // DYNAMIC CATEGORY DATA
+  // ALL ACTIVE EXPENSE CATEGORIES
+  // =====================================
+
+  const categoryData = categories.map(category => ({
+    name: category.name,
+    icon: getCategoryIcon(category.name),
+    ...getCategoryStyle(category.name)
+  }));
+
+  // =====================================
+  // CATEGORY AMOUNT
   // =====================================
 
   const getCategoryAmount = (categoryName) => {
-    const targetCategory = categories.find(
-      category =>
-        category.name?.trim().toLowerCase() ===
-        categoryName?.trim().toLowerCase()
-    );
-
     return expenses
-      .filter((item) => {
-        const expenseCategoryId =
-          typeof item.category === "object"
-            ? item.category?._id
-            : item.category;
-
-        const expenseCategoryName = getCategoryName(item.category);
-
+      .filter(item => {
         return (
-          (targetCategory?._id &&
-            String(expenseCategoryId) === String(targetCategory._id)) ||
-          expenseCategoryName?.trim().toLowerCase() ===
-            categoryName?.trim().toLowerCase()
+          getCategoryName(item.category)
+            .trim()
+            .toLowerCase() ===
+          categoryName.trim().toLowerCase()
         );
       })
       .reduce(
@@ -615,11 +639,13 @@ const Expense = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#061326] text-white flex flex-col items-center justify-center">
+
         <div className="w-12 h-12 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
 
         <p className="text-gray-400 text-sm mt-4">
           Loading your expenses...
         </p>
+
       </div>
     );
   }
@@ -737,13 +763,11 @@ const Expense = () => {
               <div className="relative">
 
                 <div className="flex justify-between items-center mb-5">
-
                   <div className="w-12 h-12 bg-blue-500/15 rounded-xl flex items-center justify-center group-hover:rotate-12 group-hover:scale-110 transition duration-300">
                     <Wallet size={24} className="text-blue-400" />
                   </div>
 
                   <ArrowDownRight size={20} className="text-blue-400 group-hover:translate-x-1 group-hover:translate-y-1 transition" />
-
                 </div>
 
                 <p className="text-gray-400 text-sm">
@@ -762,7 +786,6 @@ const Expense = () => {
                 </p>
 
               </div>
-
             </div>
           </Reveal>
 
@@ -776,13 +799,11 @@ const Expense = () => {
               <div className="relative">
 
                 <div className="flex justify-between items-center mb-5">
-
                   <div className="w-12 h-12 bg-indigo-500/15 rounded-xl flex items-center justify-center group-hover:rotate-12 group-hover:scale-110 transition duration-300">
                     <CalendarDays size={24} className="text-indigo-400" />
                   </div>
 
                   <TrendingDown size={20} className="text-indigo-400" />
-
                 </div>
 
                 <p className="text-gray-400 text-sm">
@@ -801,7 +822,6 @@ const Expense = () => {
                 </p>
 
               </div>
-
             </div>
           </Reveal>
 
@@ -815,13 +835,11 @@ const Expense = () => {
               <div className="relative">
 
                 <div className="flex justify-between items-center mb-5">
-
                   <div className="w-12 h-12 bg-cyan-500/15 rounded-xl flex items-center justify-center group-hover:rotate-12 group-hover:scale-110 transition duration-300">
                     <CircleDollarSign size={24} className="text-cyan-400" />
                   </div>
 
                   <Sparkles size={20} className="text-cyan-400 animate-pulse" />
-
                 </div>
 
                 <p className="text-gray-400 text-sm">
@@ -840,7 +858,6 @@ const Expense = () => {
                 </p>
 
               </div>
-
             </div>
           </Reveal>
 
@@ -1015,8 +1032,6 @@ const Expense = () => {
                   ></textarea>
                 </div>
 
-                {/* FORM ERROR */}
-
                 {/* BUTTONS */}
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -1049,7 +1064,6 @@ const Expense = () => {
               </form>
 
             </div>
-
           </Reveal>
 
           {/* RIGHT SIDE */}
@@ -1083,11 +1097,10 @@ const Expense = () => {
                   </div>
 
                 </div>
-
               </div>
             </Reveal>
 
-            {/* CATEGORY SUMMARY */}
+            {/* DYNAMIC CATEGORY SUMMARY */}
 
             <Reveal delay={250}>
               <div className="bg-[#0c203b] border border-white/10 rounded-2xl p-5 hover:border-blue-400/20 transition duration-500">
@@ -1098,13 +1111,13 @@ const Expense = () => {
 
                 <div className="space-y-5">
 
-                  {categoryData.map((item, index) => {
+                  {categoryData.map((item) => {
                     const Icon = item.icon;
                     const amount = getCategoryAmount(item.name);
                     const percentage = getCategoryPercentage(amount);
 
                     return (
-                      <div key={index} className="group">
+                      <div key={item.name} className="group">
 
                         <div className="flex items-center gap-3">
 
@@ -1113,6 +1126,7 @@ const Expense = () => {
                           </div>
 
                           <div className="flex-1 min-w-0">
+
                             <p className="text-sm text-gray-300 truncate">
                               {item.name}
                             </p>
@@ -1120,6 +1134,7 @@ const Expense = () => {
                             <p className="text-xs text-gray-500 mt-1">
                               {percentage}% of total
                             </p>
+
                           </div>
 
                           <span className="text-sm text-gray-400 font-semibold whitespace-nowrap">
@@ -1145,6 +1160,12 @@ const Expense = () => {
                       </div>
                     );
                   })}
+
+                  {categoryData.length === 0 && (
+                    <p className="text-sm text-gray-500 text-center py-4">
+                      No expense categories available.
+                    </p>
+                  )}
 
                 </div>
 
@@ -1173,7 +1194,6 @@ const Expense = () => {
                   </div>
 
                 </div>
-
               </div>
             </Reveal>
 
