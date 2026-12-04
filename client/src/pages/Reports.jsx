@@ -413,8 +413,8 @@ const Reports = () => {
     activeFilter === "All"
       ? filteredTransactions
       : filteredTransactions.filter(
-          (item) => item.type === activeFilter
-        );
+        (item) => item.type === activeFilter
+      );
 
   // ===============================
   // CSV DOWNLOAD
@@ -768,9 +768,8 @@ const Reports = () => {
 
             <p className="text-gray-400 text-sm">Net Savings</p>
 
-            <h2 className={`text-2xl font-bold mt-2 ${
-              netSavings < 0 ? "text-red-400" : ""
-            }`}>
+            <h2 className={`text-2xl font-bold mt-2 ${netSavings < 0 ? "text-red-400" : ""
+              }`}>
               <AnimatedNumber value={netSavings} formatter={currency} />
             </h2>
 
@@ -931,9 +930,8 @@ const Reports = () => {
                             0
                           );
 
-                        return `${item.color} ${previous}% ${
-                          previous + item.percentage
-                        }%`;
+                        return `${item.color} ${previous}% ${previous + item.percentage
+                          }%`;
                       })
                       .join(", ")})`,
                   }}
@@ -1052,18 +1050,18 @@ const Reports = () => {
                 {savingsRate >= 20
                   ? "Excellent"
                   : savingsRate >= 10
-                  ? "Good"
-                  : savingsRate >= 0
-                  ? "Needs Focus"
-                  : "Overspending"}
+                    ? "Good"
+                    : savingsRate >= 0
+                      ? "Needs Focus"
+                      : "Overspending"}
               </h2>
 
               <p className="text-gray-400 text-sm mt-2">
                 {savingsRate >= 20
                   ? "You are maintaining a healthy savings rate."
                   : savingsRate >= 0
-                  ? "Try to reduce expenses and save more."
-                  : "Your expenses are higher than your income."}
+                    ? "Try to reduce expenses and save more."
+                    : "Your expenses are higher than your income."}
               </p>
             </div>
           </div>
@@ -1092,11 +1090,19 @@ const Reports = () => {
               <select
                 value={activeFilter}
                 onChange={(e) => setActiveFilter(e.target.value)}
-                className="bg-transparent text-white outline-none text-sm"
+                className="bg-[#172d49] text-white outline-none text-sm cursor-pointer"
               >
-                <option value="All">All Transactions</option>
-                <option value="Income">Income Only</option>
-                <option value="Expense">Expenses Only</option>
+                <option value="All" className="bg-[#0c203b] text-white">
+                  All Transactions
+                </option>
+
+                <option value="Income" className="bg-[#0c203b] text-white">
+                  Income Only
+                </option>
+
+                <option value="Expense" className="bg-[#0c203b] text-white">
+                  Expenses Only
+                </option>
               </select>
             </div>
           </div>
@@ -1160,22 +1166,20 @@ const Reports = () => {
 
                         <td className="px-6 py-4">
                           <span
-                            className={`px-3 py-1 rounded-full text-xs ${
-                              item.type === "Income"
+                            className={`px-3 py-1 rounded-full text-xs ${item.type === "Income"
                                 ? "text-green-400 bg-green-400/10"
                                 : "text-red-400 bg-red-400/10"
-                            }`}
+                              }`}
                           >
                             {item.type}
                           </span>
                         </td>
 
                         <td
-                          className={`px-6 py-4 text-right font-semibold ${
-                            item.type === "Income"
+                          className={`px-6 py-4 text-right font-semibold ${item.type === "Income"
                               ? "text-green-400"
                               : "text-red-400"
-                          }`}
+                            }`}
                         >
                           {item.type === "Income" ? "+" : "-"}
                           {currency(item.amount)}

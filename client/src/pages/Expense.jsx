@@ -174,9 +174,9 @@ const Expense = () => {
   // =====================================
 
   const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://moneytrack-1jqk.onrender.com/api"
-).replace(/\/$/, "");
+    import.meta.env.VITE_API_URL ||
+    "https://moneytrack-1jqk.onrender.com/api"
+  ).replace(/\/$/, "");
 
   const apiRequest = async (endpoint, options = {}) => {
     const token = localStorage.getItem("token");
@@ -334,7 +334,7 @@ const Expense = () => {
     }
 
     const foundCategory = categories.find(
-      item => item._id === category
+      item => String(item._id) === String(category)
     );
 
     return foundCategory?.name || "Other";
@@ -566,14 +566,32 @@ const Expense = () => {
   ];
 
   // =====================================
-  // CATEGORY AMOUNT
+  // CATEGORY AMOUNT - UPDATED
   // =====================================
 
-  const getCategoryAmount = (category) => {
+  const getCategoryAmount = (categoryName) => {
+    const targetCategory = categories.find(
+      category =>
+        category.name?.trim().toLowerCase() ===
+        categoryName?.trim().toLowerCase()
+    );
+
     return expenses
-      .filter(
-        item => getCategoryName(item.category) === category
-      )
+      .filter((item) => {
+        const expenseCategoryId =
+          typeof item.category === "object"
+            ? item.category?._id
+            : item.category;
+
+        const expenseCategoryName = getCategoryName(item.category);
+
+        return (
+          (targetCategory?._id &&
+            String(expenseCategoryId) === String(targetCategory._id)) ||
+          expenseCategoryName?.trim().toLowerCase() ===
+            categoryName?.trim().toLowerCase()
+        );
+      })
       .reduce(
         (total, item) => total + Number(item.amount || 0),
         0
@@ -1113,7 +1131,7 @@ const Expense = () => {
 
                         </div>
 
-                        <div className="w-full h-1.5 bg-[#172d49] rounded-full mt-3 overflow-hidden">
+                        <div className="w-full h-2 bg-[#263e5c] rounded-full mt-3 overflow-hidden">
 
                           <div
                             className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-1000 ease-out"
