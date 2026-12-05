@@ -1,5 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
+import { formatDateByPreference } from "../utils/preferences";
+import { usePreferences } from "../context/PreferencesContext";
 
 import {
   Search,
@@ -39,16 +41,8 @@ const formatCurrency = (amount) =>
 
 const formatDate = (date) => {
   if (!date) return "—";
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) return "—";
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  const result = formatDateByPreference(date);
+  return result === "N/A" ? "—" : result;
 };
 
 const getInitials = (name = "") =>
@@ -89,6 +83,7 @@ const normalizeUser = (user, index = 0) => ({
 });
 
 const ManageUsers = () => {
+  usePreferences();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");

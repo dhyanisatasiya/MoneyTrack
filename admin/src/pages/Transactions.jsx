@@ -1,5 +1,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
+import { formatDateByPreference } from "../utils/preferences";
+import { usePreferences } from "../context/PreferencesContext";
 
 import {
   Search,
@@ -44,16 +46,8 @@ const currency = (amount) =>
 
 const formatDate = (date) => {
   if (!date) return "-";
-
-  const parsedDate = new Date(date);
-
-  if (Number.isNaN(parsedDate.getTime())) return "-";
-
-  return parsedDate.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  const result = formatDateByPreference(date);
+  return result === "N/A" ? "-" : result;
 };
 
 // =====================================
@@ -92,6 +86,7 @@ const sortNewestFirst = (transactions) => {
 // =====================================
 
 const Transactions = () => {
+  usePreferences();
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

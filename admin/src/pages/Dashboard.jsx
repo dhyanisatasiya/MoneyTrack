@@ -1,5 +1,7 @@
 
 import React, { useEffect, useState } from "react";
+import { formatDateByPreference } from "../utils/preferences";
+import { usePreferences } from "../context/PreferencesContext";
 
 import {
   Users,
@@ -37,12 +39,7 @@ const formatCurrency = (amount) => {
 // =====================================
 const formatDate = (date) => {
   if (!date) return "N/A";
-
-  return new Date(date).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return formatDateByPreference(date);
 };
 
 // =====================================
@@ -85,6 +82,7 @@ const StatCard = ({
 // DASHBOARD
 // =====================================
 const Dashboard = () => {
+  usePreferences();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

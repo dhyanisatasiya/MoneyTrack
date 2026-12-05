@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 
 import {
@@ -9,20 +10,19 @@ import {
   Save,
   RotateCcw,
   Globe,
-  IndianRupee,
   CalendarDays,
-  PanelLeft,
-  Sparkles,
+  Moon,
+  Sun,
   CheckCircle2,
   Settings as SettingsIcon,
   UserCircle,
-  SlidersHorizontal,
 } from "lucide-react";
 
 import {
   getSettings,
   updateSettings,
 } from "../services/api";
+import { usePreferences } from "../context/PreferencesContext";
 
 // Default Admin Profile
 const defaultProfile = {
@@ -33,16 +33,15 @@ const defaultProfile = {
   avatar: "",
 };
 
-// Default Preferences
+// Default Preferences (only theme, language, and dateFormat)
 const defaultPreferences = {
+  theme: "Dark",
   language: "English",
-  currency: "INR",
   dateFormat: "DD/MM/YYYY",
-  compactSidebar: false,
-  animations: true,
 };
 
 const Settings = () => {
+  const { t } = usePreferences();
   const [activeTab, setActiveTab] = useState("profile");
 
   const [profile, setProfile] = useState(defaultProfile);
@@ -51,6 +50,36 @@ const Settings = () => {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // Apply Preferences Globally
+  useEffect(() => {
+    const cleanPreferences = {
+      theme: preferences.theme || "Dark",
+      language: preferences.language || "English",
+      dateFormat: preferences.dateFormat || "DD/MM/YYYY",
+    };
+
+    document.documentElement.setAttribute(
+      "data-theme",
+      cleanPreferences.theme.toLowerCase()
+    );
+    document.documentElement.setAttribute(
+      "data-admin-theme",
+      cleanPreferences.theme.toLowerCase()
+    );
+
+    localStorage.setItem(
+      "moneytrack_preferences",
+      JSON.stringify(cleanPreferences)
+    );
+
+    // Notify other components about preference changes
+    window.dispatchEvent(
+      new CustomEvent("moneytrack-admin-preferences-updated", {
+        detail: cleanPreferences,
+      })
+    );
+  }, [preferences]);
 
   // Fetch Settings from MongoDB
   useEffect(() => {
@@ -71,8 +100,9 @@ const Settings = () => {
         });
 
         setPreferences({
-          ...defaultPreferences,
-          ...(settings.preferences || {}),
+          theme: settings.preferences?.theme || defaultPreferences.theme,
+          language: settings.preferences?.language || defaultPreferences.language,
+          dateFormat: settings.preferences?.dateFormat || defaultPreferences.dateFormat,
         });
       } catch (error) {
         console.error("Fetch Settings Error:", error);
@@ -101,23 +131,13 @@ const Settings = () => {
     setSaved(false);
   };
 
-  // Preferences Change
+  // Preference Change
   const handlePreferenceChange = (e) => {
     const { name, value } = e.target;
 
     setPreferences((prev) => ({
       ...prev,
       [name]: value,
-    }));
-
-    setSaved(false);
-  };
-
-  // Toggle Preferences
-  const handleToggle = (name) => {
-    setPreferences((prev) => ({
-      ...prev,
-      [name]: !prev[name],
     }));
 
     setSaved(false);
@@ -160,7 +180,11 @@ const Settings = () => {
 
       const settingsData = {
         adminProfile: profile,
-        preferences,
+        preferences: {
+          theme: preferences.theme,
+          language: preferences.language,
+          dateFormat: preferences.dateFormat,
+        },
       };
 
       const response = await updateSettings(settingsData);
@@ -193,7 +217,7 @@ const Settings = () => {
     }
   };
 
-  // Reset Settings in MongoDB
+  // Reset Settings
   const handleReset = async () => {
     const confirmed = window.confirm(
       "Are you sure you want to reset your settings?"
@@ -204,12 +228,10 @@ const Settings = () => {
     try {
       setSaving(true);
 
-      const defaultSettings = {
+      const response = await updateSettings({
         adminProfile: defaultProfile,
         preferences: defaultPreferences,
-      };
-
-      const response = await updateSettings(defaultSettings);
+      });
 
       if (response.success === false) {
         throw new Error(
@@ -239,6 +261,27 @@ const Settings = () => {
     }
   };
 
+  // Theme Styles
+  const isLight = preferences.theme === "Light";
+
+  const pageStyle = {
+    backgroundColor: isLight ? "#f1f5f9" : "#061326",
+    color: isLight ? "#0f172a" : "#ffffff",
+    minHeight: "100vh",
+    transition: "all 0.3s ease",
+  };
+
+  const cardStyle = {
+    backgroundColor: isLight ? "#ffffff" : "#0c203b",
+    borderColor: isLight ? "#e2e8f0" : "#1e293b",
+  };
+
+  const inputStyle = {
+    backgroundColor: isLight ? "#f8fafc" : "#07182e",
+    color: isLight ? "#0f172a" : "#ffffff",
+    borderColor: isLight ? "#cbd5e1" : "#334155",
+  };
+
   // Loading Screen
   if (loading) {
     return (
@@ -255,24 +298,33 @@ const Settings = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#061326] p-4 text-white sm:p-6 lg:p-8">
-
+    <div
+      className="min-h-screen p-4 sm:p-6 lg:p-8"
+      style={pageStyle}
+    >
       {/* Header */}
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-blue-400">
-            <SettingsIcon size={16} />
-            <span>Admin Panel</span>
-            <span className="text-slate-600">/</span>
-            <span>Settings</span>
+          <div className="mb-2 flex items-center gap-2 text-sm">
+            <SettingsIcon
+              size={16}
+              style={{ color: "#2563eb" }}
+            />
+
+            <span style={{ color: "#2563eb" }}>
+              {t("Admin Panel")}
+            </span>
+
+            <span className="opacity-50">/</span>
+            <span>{t("Settings")}</span>
           </div>
 
           <h1 className="text-2xl font-bold sm:text-3xl">
-            Settings
+            {t("Settings")}
           </h1>
 
-          <p className="mt-2 text-sm text-slate-400">
-            Manage your admin profile and application preferences.
+          <p className="mt-2 text-sm opacity-60">
+            {t("Manage your admin profile and application preferences.")}
           </p>
         </div>
 
@@ -280,26 +332,30 @@ const Settings = () => {
           <button
             onClick={handleReset}
             disabled={saving}
-            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-[#10243d] px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-[#183352] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium transition disabled:opacity-50"
+            style={cardStyle}
           >
             <RotateCcw size={16} />
-            Reset
+            {t("Reset")}
           </button>
 
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-lg transition disabled:opacity-50"
+            style={{
+              backgroundColor: "#2563eb",
+            }}
           >
             <Save size={16} />
-            {saving ? "Saving..." : "Save Changes"}
+            {saving ? t("Saving...") : t("Save Changes")}
           </button>
         </div>
       </div>
 
       {/* Success Message */}
       {saved && (
-        <div className="mb-6 flex items-center gap-3 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-400">
+        <div className="mb-6 flex items-center gap-3 rounded-xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-500">
           <CheckCircle2 size={18} />
           Settings saved successfully!
         </div>
@@ -310,46 +366,59 @@ const Settings = () => {
 
         {/* Sidebar */}
         <div className="lg:col-span-3">
-          <div className="rounded-2xl border border-slate-800 bg-[#0c203b] p-3">
-
+          <div
+            className="rounded-2xl border p-3"
+            style={cardStyle}
+          >
             <button
               onClick={() => setActiveTab("profile")}
-              className={`flex w-full items-center gap-3 rounded-xl px-4 py-4 text-left transition ${
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-4 text-left transition"
+              style={
                 activeTab === "profile"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                  : "text-slate-400 hover:bg-[#183352] hover:text-white"
-              }`}
+                  ? {
+                      backgroundColor: "#2563eb",
+                      color: "#ffffff",
+                    }
+                  : {}
+              }
             >
               <UserCircle size={20} />
+
               <div>
                 <p className="text-sm font-semibold">
-                  Admin Profile
+                  {t("Admin Profile")}
                 </p>
+
                 <p className="mt-1 text-xs opacity-70">
-                  Personal information
+                  {t("Personal information")}
                 </p>
               </div>
             </button>
 
             <button
               onClick={() => setActiveTab("preferences")}
-              className={`mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-4 text-left transition ${
+              className="mt-2 flex w-full items-center gap-3 rounded-xl px-4 py-4 text-left transition"
+              style={
                 activeTab === "preferences"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
-                  : "text-slate-400 hover:bg-[#183352] hover:text-white"
-              }`}
+                  ? {
+                      backgroundColor: "#2563eb",
+                      color: "#ffffff",
+                    }
+                  : {}
+              }
             >
-              <SlidersHorizontal size={20} />
+              <SettingsIcon size={20} />
+
               <div>
                 <p className="text-sm font-semibold">
-                  Preferences
+                  {t("Preferences")}
                 </p>
+
                 <p className="mt-1 text-xs opacity-70">
-                  Application settings
+                  {t("Application settings")}
                 </p>
               </div>
             </button>
-
           </div>
 
           {/* Security Card */}
@@ -362,8 +431,9 @@ const Settings = () => {
               Admin Security
             </h3>
 
-            <p className="mt-2 text-xs leading-6 text-slate-400">
-              Your admin account and application preferences are managed securely through the backend.
+            <p className="mt-2 text-xs leading-6 opacity-60">
+              Your admin account and application preferences
+              are managed securely through the backend.
             </p>
           </div>
         </div>
@@ -371,27 +441,35 @@ const Settings = () => {
         {/* Content */}
         <div className="lg:col-span-9">
 
-          {/* Admin Profile */}
+          {/* ADMIN PROFILE */}
           {activeTab === "profile" && (
             <div className="space-y-6">
 
-              <div className="rounded-2xl border border-slate-800 bg-[#0c203b] p-5 sm:p-7">
-
+              <div
+                className="rounded-2xl border p-5 sm:p-7"
+                style={cardStyle}
+              >
                 <div className="mb-7">
                   <h2 className="text-xl font-bold">
                     Admin Profile
                   </h2>
 
-                  <p className="mt-2 text-sm text-slate-400">
+                  <p className="mt-2 text-sm opacity-60">
                     Update your personal information and profile details.
                   </p>
                 </div>
 
                 {/* Avatar */}
-                <div className="mb-8 flex flex-col items-center gap-5 border-b border-slate-800 pb-8 sm:flex-row">
-
+                <div className="mb-8 flex flex-col items-center gap-5 border-b pb-8 sm:flex-row">
                   <div className="relative">
-                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-blue-500/30 bg-[#183352] text-3xl font-bold text-blue-400">
+                    <div
+                      className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 text-3xl font-bold"
+                      style={{
+                        borderColor: "var(--admin-accent)",
+                        backgroundColor: isLight ? "#e2e8f0" : "#183352",
+                        color: "var(--admin-accent)",
+                      }}
+                    >
                       {profile.avatar ? (
                         <img
                           src={profile.avatar}
@@ -405,7 +483,7 @@ const Settings = () => {
 
                     <label
                       htmlFor="avatarUpload"
-                      className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-[#0c203b] bg-blue-600 text-white transition hover:bg-blue-500"
+                      className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 bg-blue-600 text-white transition hover:bg-blue-500"
                     >
                       <Camera size={14} />
                     </label>
@@ -424,11 +502,11 @@ const Settings = () => {
                       {profile.name}
                     </h3>
 
-                    <p className="mt-1 text-sm text-slate-400">
+                    <p className="mt-1 text-sm opacity-60">
                       {profile.role}
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs opacity-50">
                       JPG, PNG or WEBP. Maximum 2MB.
                     </p>
                   </div>
@@ -438,14 +516,14 @@ const Settings = () => {
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
+                    <label className="mb-2 block text-sm font-medium">
                       Full Name
                     </label>
 
                     <div className="relative">
                       <User
                         size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50"
                       />
 
                       <input
@@ -454,20 +532,21 @@ const Settings = () => {
                         value={profile.name}
                         onChange={handleProfileChange}
                         placeholder="Enter full name"
-                        className="w-full rounded-xl border border-slate-700 bg-[#07182e] py-3 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                        className="w-full rounded-xl border py-3 pl-11 pr-4 text-sm outline-none"
+                        style={inputStyle}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
+                    <label className="mb-2 block text-sm font-medium">
                       Email Address
                     </label>
 
                     <div className="relative">
                       <Mail
                         size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50"
                       />
 
                       <input
@@ -476,20 +555,21 @@ const Settings = () => {
                         value={profile.email}
                         onChange={handleProfileChange}
                         placeholder="Enter email"
-                        className="w-full rounded-xl border border-slate-700 bg-[#07182e] py-3 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                        className="w-full rounded-xl border py-3 pl-11 pr-4 text-sm outline-none"
+                        style={inputStyle}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
+                    <label className="mb-2 block text-sm font-medium">
                       Phone Number
                     </label>
 
                     <div className="relative">
                       <Phone
                         size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50"
                       />
 
                       <input
@@ -498,27 +578,29 @@ const Settings = () => {
                         value={profile.phone}
                         onChange={handleProfileChange}
                         placeholder="Enter phone number"
-                        className="w-full rounded-xl border border-slate-700 bg-[#07182e] py-3 pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                        className="w-full rounded-xl border py-3 pl-11 pr-4 text-sm outline-none"
+                        style={inputStyle}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-slate-300">
+                    <label className="mb-2 block text-sm font-medium">
                       Admin Role
                     </label>
 
                     <div className="relative">
                       <Shield
                         size={17}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 opacity-50"
                       />
 
                       <input
                         type="text"
                         value={profile.role}
                         readOnly
-                        className="w-full cursor-not-allowed rounded-xl border border-slate-700 bg-[#07182e] py-3 pl-11 pr-4 text-sm text-slate-400 outline-none"
+                        className="w-full cursor-not-allowed rounded-xl border py-3 pl-11 pr-4 text-sm outline-none"
+                        style={inputStyle}
                       />
                     </div>
                   </div>
@@ -527,65 +609,180 @@ const Settings = () => {
               </div>
 
               {/* Account Information */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0c203b] p-5 sm:p-7">
+              <div
+                className="rounded-2xl border p-5 sm:p-7"
+                style={cardStyle}
+              >
                 <h3 className="mb-5 text-lg font-bold">
                   Account Information
                 </h3>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
-                  <div className="rounded-xl border border-slate-800 bg-[#07182e] p-4">
-                    <div className="mb-2 flex items-center gap-2 text-slate-400">
+                  <div
+                    className="rounded-xl border p-4"
+                    style={inputStyle}
+                  >
+                    <div className="mb-2 flex items-center gap-2 opacity-60">
                       <Shield size={16} />
-                      <span className="text-xs">
-                        Account Type
-                      </span>
+                      <span className="text-xs">Account Type</span>
                     </div>
 
-                    <p className="font-semibold text-white">
+                    <p className="font-semibold">
                       Administrator
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-800 bg-[#07182e] p-4">
-                    <div className="mb-2 flex items-center gap-2 text-slate-400">
+                  <div
+                    className="rounded-xl border p-4"
+                    style={inputStyle}
+                  >
+                    <div className="mb-2 flex items-center gap-2 opacity-60">
                       <CheckCircle2 size={16} />
-                      <span className="text-xs">
-                        Account Status
-                      </span>
+                      <span className="text-xs">Account Status</span>
                     </div>
 
-                    <p className="font-semibold text-green-400">
+                    <p className="font-semibold text-green-500">
                       Active
                     </p>
                   </div>
 
                 </div>
               </div>
-
             </div>
           )}
 
-          {/* Preferences */}
+          {/* APPLICATION PREFERENCES */}
           {activeTab === "preferences" && (
             <div className="space-y-6">
 
-              <div className="rounded-2xl border border-slate-800 bg-[#0c203b] p-5 sm:p-7">
-
+              <div
+                className="rounded-2xl border p-5 sm:p-7"
+                style={cardStyle}
+              >
                 <div className="mb-7">
                   <h2 className="text-xl font-bold">
-                    Application Preferences
+                    {t("Application Preferences")}
                   </h2>
 
-                  <p className="mt-2 text-sm text-slate-400">
-                    Customize your MoneyTrack application experience.
+                  <p className="mt-2 text-sm opacity-60">
+                    {t("Customize your MoneyTrack application experience.")}
                   </p>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-7">
 
-                  {/* Language */}
-                  <div className="flex flex-col justify-between gap-3 border-b border-slate-800 pb-6 sm:flex-row sm:items-center">
+                  {/* THEME */}
+                  <div className="border-b pb-7">
+                    <div className="mb-4 flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                        {isLight ? (
+                          <Sun size={19} />
+                        ) : (
+                          <Moon size={19} />
+                        )}
+                      </div>
+
+                      <div>
+                        <h3 className="text-sm font-semibold">
+                          {t("Theme")}
+                        </h3>
+
+                        <p className="mt-1 text-xs opacity-50">
+                          {t("Choose your preferred appearance.")}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handlePreferenceChange({
+                            target: {
+                              name: "theme",
+                              value: "Dark",
+                            },
+                          })
+                        }
+                        className="flex items-center gap-3 rounded-xl border-2 p-4 transition"
+                        style={{
+                          borderColor:
+                            preferences.theme === "Dark"
+                              ? "#2563eb"
+                              : isLight
+                                ? "#cbd5e1"
+                                : "#334155",
+                          backgroundColor: "#071426",
+                          color: "#ffffff",
+                        }}
+                      >
+                        <Moon size={20} />
+
+                        <div className="text-left">
+                          <p className="text-sm font-semibold">
+                            {t("Dark Mode")}
+                          </p>
+                          <p className="text-xs opacity-60">
+                            {t("Dark appearance")}
+                          </p>
+                        </div>
+
+                        {preferences.theme === "Dark" && (
+                          <CheckCircle2
+                            size={18}
+                            className="ml-auto"
+                          />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handlePreferenceChange({
+                            target: {
+                              name: "theme",
+                              value: "Light",
+                            },
+                          })
+                        }
+                        className="flex items-center gap-3 rounded-xl border-2 p-4 transition"
+                        style={{
+                          borderColor:
+                            preferences.theme === "Light"
+                              ? "#2563eb"
+                              : isLight
+                                ? "#cbd5e1"
+                                : "#334155",
+                          backgroundColor: "#f1f5f9",
+                          color: "#0f172a",
+                        }}
+                      >
+                        <Sun size={20} />
+
+                        <div className="text-left">
+                          <p className="text-sm font-semibold">
+                            {t("Light Mode")}
+                          </p>
+                          <p className="text-xs opacity-60">
+                            {t("Light appearance")}
+                          </p>
+                        </div>
+
+                        {preferences.theme === "Light" && (
+                          <CheckCircle2
+                            size={18}
+                            className="ml-auto"
+                          />
+                        )}
+                      </button>
+
+                    </div>
+                  </div>
+
+                  {/* LANGUAGE */}
+                  <div className="flex flex-col justify-between gap-3 border-b pb-7 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
                         <Globe size={19} />
@@ -593,11 +790,11 @@ const Settings = () => {
 
                       <div>
                         <h3 className="text-sm font-semibold">
-                          Language
+                          {t("Language")}
                         </h3>
 
-                        <p className="mt-1 text-xs text-slate-500">
-                          Choose your preferred language.
+                        <p className="mt-1 text-xs opacity-50">
+                          {t("Choose your preferred language.")}
                         </p>
                       </div>
                     </div>
@@ -606,7 +803,8 @@ const Settings = () => {
                       name="language"
                       value={preferences.language}
                       onChange={handlePreferenceChange}
-                      className="rounded-xl border border-slate-700 bg-[#07182e] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                      className="rounded-xl border px-4 py-3 text-sm outline-none"
+                      style={inputStyle}
                     >
                       <option value="English">English</option>
                       <option value="Gujarati">Gujarati</option>
@@ -614,39 +812,8 @@ const Settings = () => {
                     </select>
                   </div>
 
-                  {/* Currency */}
-                  <div className="flex flex-col justify-between gap-3 border-b border-slate-800 pb-6 sm:flex-row sm:items-center">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-500/10 text-green-400">
-                        <IndianRupee size={19} />
-                      </div>
-
-                      <div>
-                        <h3 className="text-sm font-semibold">
-                          Currency
-                        </h3>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          Select your default currency.
-                        </p>
-                      </div>
-                    </div>
-
-                    <select
-                      name="currency"
-                      value={preferences.currency}
-                      onChange={handlePreferenceChange}
-                      className="rounded-xl border border-slate-700 bg-[#07182e] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
-                    >
-                      <option value="INR">INR (₹)</option>
-                      <option value="USD">USD ($)</option>
-                      <option value="EUR">EUR (€)</option>
-                      <option value="GBP">GBP (£)</option>
-                    </select>
-                  </div>
-
-                  {/* Date Format */}
-                  <div className="flex flex-col justify-between gap-3 border-b border-slate-800 pb-6 sm:flex-row sm:items-center">
+                  {/* DATE FORMAT */}
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-400">
                         <CalendarDays size={19} />
@@ -654,11 +821,11 @@ const Settings = () => {
 
                       <div>
                         <h3 className="text-sm font-semibold">
-                          Date Format
+                          {t("Date Format")}
                         </h3>
 
-                        <p className="mt-1 text-xs text-slate-500">
-                          Choose how dates are displayed.
+                        <p className="mt-1 text-xs opacity-50">
+                          {t("Choose how dates are displayed.")}
                         </p>
                       </div>
                     </div>
@@ -667,7 +834,8 @@ const Settings = () => {
                       name="dateFormat"
                       value={preferences.dateFormat}
                       onChange={handlePreferenceChange}
-                      className="rounded-xl border border-slate-700 bg-[#07182e] px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                      className="rounded-xl border px-4 py-3 text-sm outline-none"
+                      style={inputStyle}
                     >
                       <option value="DD/MM/YYYY">
                         DD/MM/YYYY
@@ -683,94 +851,39 @@ const Settings = () => {
                     </select>
                   </div>
 
-                  {/* Compact Sidebar */}
-                  <div className="flex items-center justify-between gap-4 border-b border-slate-800 pb-6">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-400">
-                        <PanelLeft size={19} />
-                      </div>
-
-                      <div>
-                        <h3 className="text-sm font-semibold">
-                          Compact Sidebar
-                        </h3>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          Use a compact navigation sidebar.
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggle("compactSidebar")}
-                      className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                        preferences.compactSidebar
-                          ? "bg-blue-600"
-                          : "bg-slate-700"
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
-                          preferences.compactSidebar
-                            ? "left-6"
-                            : "left-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
-
-                  {/* Animations */}
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-500/10 text-pink-400">
-                        <Sparkles size={19} />
-                      </div>
-
-                      <div>
-                        <h3 className="text-sm font-semibold">
-                          Animations
-                        </h3>
-
-                        <p className="mt-1 text-xs text-slate-500">
-                          Enable application animations.
-                        </p>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggle("animations")}
-                      className={`relative h-7 w-12 shrink-0 rounded-full transition ${
-                        preferences.animations
-                          ? "bg-blue-600"
-                          : "bg-slate-700"
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
-                          preferences.animations
-                            ? "left-6"
-                            : "left-1"
-                        }`}
-                      />
-                    </button>
-                  </div>
-
                 </div>
               </div>
 
-              {/* Preferences Summary */}
-              <div className="rounded-2xl border border-slate-800 bg-[#0c203b] p-5 sm:p-7">
+              {/* PREFERENCES SUMMARY */}
+              <div
+                className="rounded-2xl border p-5 sm:p-7"
+                style={cardStyle}
+              >
                 <h3 className="mb-5 text-lg font-bold">
-                  Preferences Summary
+                  {t("Preferences Summary")}
                 </h3>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-                  <div className="rounded-xl bg-[#07182e] p-4">
-                    <p className="text-xs text-slate-500">
-                      Language
+                  <div
+                    className="rounded-xl border p-4"
+                    style={inputStyle}
+                  >
+                    <p className="text-xs opacity-50">
+                      {t("Theme")}
+                    </p>
+
+                    <p className="mt-2 font-semibold">
+                      {preferences.theme === "Light" ? t("Light Mode") : t("Dark Mode")}
+                    </p>
+                  </div>
+
+                  <div
+                    className="rounded-xl border p-4"
+                    style={inputStyle}
+                  >
+                    <p className="text-xs opacity-50">
+                      {t("Language")}
                     </p>
 
                     <p className="mt-2 font-semibold">
@@ -778,19 +891,12 @@ const Settings = () => {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-[#07182e] p-4">
-                    <p className="text-xs text-slate-500">
-                      Currency
-                    </p>
-
-                    <p className="mt-2 font-semibold">
-                      {preferences.currency}
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl bg-[#07182e] p-4">
-                    <p className="text-xs text-slate-500">
-                      Date Format
+                  <div
+                    className="rounded-xl border p-4"
+                    style={inputStyle}
+                  >
+                    <p className="text-xs opacity-50">
+                      {t("Date Format")}
                     </p>
 
                     <p className="mt-2 font-semibold">
@@ -809,4 +915,5 @@ const Settings = () => {
     </div>
   );
 };
+
 export default Settings;
