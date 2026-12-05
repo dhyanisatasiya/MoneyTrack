@@ -14,7 +14,6 @@ import {
   ChevronRight,
   X,
 } from "lucide-react";
-import { usePreferences } from "../context/PreferencesContext";
 
 const API_URL = (
   import.meta.env.VITE_API_URL ||
@@ -25,13 +24,13 @@ const CLIENT_LOGIN_URL =
   "https://moneytrack-client.vercel.app/login";
 
 const Sidebar = ({ isOpen, onClose }) => {
-  const { t } = usePreferences();
+
   const [admin, setAdmin] = useState({
     name: "Admin User",
     role: "Super Administrator",
   });
 
-  // Get logged-in admin details
+  // GET LOGGED-IN ADMIN DETAILS
   useEffect(() => {
     try {
       const storedUser = localStorage.getItem("user");
@@ -52,6 +51,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     }
   }, []);
 
+  // SIDEBAR MENU - ENGLISH ONLY
   const menuItems = [
     {
       title: "MAIN MENU",
@@ -126,9 +126,12 @@ const Sidebar = ({ isOpen, onClose }) => {
           lg:translate-x-0
         `}
       >
+
         {/* LOGO */}
         <div className="h-20 px-6 flex items-center justify-between border-b border-white/10 shrink-0">
+
           <div className="flex items-center gap-3">
+
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-400 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/20">
               <Wallet size={23} className="text-white" />
             </div>
@@ -142,6 +145,7 @@ const Sidebar = ({ isOpen, onClose }) => {
                 Admin Panel
               </p>
             </div>
+
           </div>
 
           <button
@@ -150,16 +154,20 @@ const Sidebar = ({ isOpen, onClose }) => {
           >
             <X size={21} />
           </button>
+
         </div>
 
         {/* ADMIN PROFILE */}
         <div className="p-5 shrink-0">
+
           <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#0c203b] border border-white/10 hover:border-blue-400/30 transition duration-300">
+
             <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white font-bold text-lg">
               {admin.name.charAt(0).toUpperCase()}
             </div>
 
             <div className="flex-1 min-w-0">
+
               <h3 className="text-sm font-semibold text-white truncate">
                 Welcome, {admin.name}!
               </h3>
@@ -167,22 +175,30 @@ const Sidebar = ({ isOpen, onClose }) => {
               <p className="text-xs text-gray-400 mt-1">
                 {admin.role}
               </p>
+
             </div>
 
             <ShieldCheck size={18} className="text-blue-400 shrink-0" />
+
           </div>
+
         </div>
 
         {/* NAVIGATION */}
         <nav className="flex-1 overflow-y-auto px-4 pb-5 custom-sidebar-scrollbar">
+
           {menuItems.map((section, index) => (
+
             <div key={index} className="mb-7">
+
               <p className="text-[10px] font-bold tracking-[2px] text-gray-500 px-3 mb-3">
-                {t(section.title)}
+                {section.title}
               </p>
 
               <div className="space-y-2">
+
                 {section.items.map((item) => {
+
                   const Icon = item.icon;
 
                   return (
@@ -203,39 +219,53 @@ const Sidebar = ({ isOpen, onClose }) => {
                         }
                       `}
                     >
+
                       <Icon
                         size={19}
                         className="shrink-0 transition-transform duration-300 group-hover:scale-110"
                       />
 
-                      <span className="flex-1">{t(item.name)}</span>
+                      <span className="flex-1">
+                        {item.name}
+                      </span>
 
                       <ChevronRight
                         size={15}
                         className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300"
                       />
+
                     </NavLink>
                   );
+
                 })}
+
               </div>
+
             </div>
+
           ))}
+
         </nav>
 
         {/* BOTTOM SECTION */}
         <div className="p-4 border-t border-white/10 shrink-0">
+
           <div className="bg-gradient-to-br from-[#0c203b] to-[#102b4b] border border-blue-400/10 rounded-2xl p-4 mb-4">
+
             <div className="flex items-center gap-2 mb-2">
+
               <ShieldCheck size={17} className="text-blue-400" />
 
               <span className="text-xs font-semibold text-white">
                 Secure Admin Access
               </span>
+
             </div>
 
             <p className="text-[11px] leading-5 text-gray-400">
               Manage your MoneyTrack platform from one place.
             </p>
+
           </div>
 
           {/* LOGOUT BUTTON */}
@@ -243,14 +273,21 @@ const Sidebar = ({ isOpen, onClose }) => {
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition duration-300"
           >
+
             <LogOut size={19} />
-            <span className="text-sm font-medium">{t("Logout")}</span>
+
+            <span className="text-sm font-medium">
+              Logout
+            </span>
+
           </button>
 
           <p className="text-center text-[10px] text-gray-600 mt-4">
             MoneyTrack Admin © 2026
           </p>
+
         </div>
+
       </aside>
     </>
   );
