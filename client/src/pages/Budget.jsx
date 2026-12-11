@@ -882,27 +882,27 @@ const Budget = () => {
                     Budget Amount (₹) *
                   </label>
 
-                  <div className="relative">
-                    <IndianRupee
-                      size={17}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-                    />
+                 <div className="relative">
+    <IndianRupee
+        size={17}
+        className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+    />
 
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      placeholder="Enter budget amount"
-                      className="budget-input pl-10"
-                      value={formData.amount}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          amount: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
+    <input
+        type="number"
+        min="1"
+        required
+        placeholder="Enter budget amount"
+        className="budget-input pl-10"
+        value={formData.amount}
+        onChange={(e) =>
+            setFormData({
+                ...formData,
+                amount: e.target.value,
+            })
+        }
+    />
+</div>
                 </div>
 
                 <div>
